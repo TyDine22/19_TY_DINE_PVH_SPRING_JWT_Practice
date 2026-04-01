@@ -14,7 +14,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -47,7 +46,7 @@ public class AuthController {
         authenticate(request.getEmail(), request.getPassword());
         final UserDetails userDetails = appUserService.loadUserByUsername(request.getEmail());
         final String token = jwtService.generateToken(userDetails);
-        AuthResponse authResponse = new AuthResponse(token);
+        AuthResponse authResponse =  AuthResponse.builder().token(token).build();
         return ResponseEntity.ok(authResponse);
     }
 
@@ -55,11 +54,11 @@ public class AuthController {
     public ResponseEntity<?> register(@RequestBody AppUserRequest request){
         AppUser registeredUser = appUserService.register(request);
         final String token = jwtService.generateToken((registeredUser));
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", "User registered successfully!");
-        response.put("token", token);
-        response.put("user", registeredUser.getEmail());
-
+        AuthResponse response = AuthResponse.builder()
+                .token(token)
+                .message("User registered successfully!")
+                .email(registeredUser.getEmail())
+                .build();
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }
